@@ -2,9 +2,9 @@ import bg_scraper
 import csv_builder
 from tqdm import trange
 
-VERSION = "NKJV"
+VERSION = "KJV"
 BOOK = "PSALM"
-FILENAME = "Psalm_NKJV.csv"
+FILENAME = "Psalm_KJV.csv"
 CSV_KEY_DELIMITER = ":"
 
 for chapter in trange(1, 151, 1):
