@@ -362,12 +362,12 @@
 
                     <!-- The special Sunday name: starts unticked every Sunday -->
                     <CheckBox x:Name="CoverNameCheck" Margin="0,16,0,0"
-                              Content="Print this Sunday's name on the front cover"/>
+                              Content="Print this Sunday's name or special Sunday information on the front cover"/>
                     <TextBlock Margin="28,0,0,0" TextWrapping="Wrap" FontSize="12"
                                Foreground="{DynamicResource MutedBrush}"
                                Text="Prints under the date and time, for example: Last Sunday of the Church Year. This box starts unticked for every new Sunday."/>
                     <TextBox x:Name="CoverNameBox" IsVisible="False" Margin="28,8,0,0"
-                             PlaceholderText="Type the name to print"/>
+                             PlaceholderText="Type the information to print"/>
                 </StackPanel>
             </Border>
 
