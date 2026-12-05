@@ -28,10 +28,10 @@ public sealed class AppointedPsalm
 public sealed class PsalmResult
 {
     public string Title { get; init; } = "";                              // "Psalm 118:1-9"
-    public (string V, string[] Lines)[] Verses { get; init; } = Array.Empty<(string V, string[] Lines)>();
+    public (string V, PsalmLine[] Lines)[] Verses { get; init; } = Array.Empty<(string V, PsalmLine[] Lines)>();
     public string? Problem { get; init; }
 
-    public int TotalCharacters => Verses.Sum(v => v.Lines.Sum(l => l.Length));
+    public int TotalCharacters => Verses.Sum(v => v.Lines.Sum(l => l.Text.Length));
 }
 
 // The one place where the bulletin form talks to the lectionary and psalm code
@@ -268,7 +268,10 @@ public static class PsalmLookup
                 return Fail($"Psalm {chapter} isn't in the {version} text.");
 
             var tidy = raw
-                .Select(v => (V: v.V, Lines: v.Lines.Select(Tidy).Where(l => l.Length > 0).ToArray()))
+                .Select(v => (V: v.V, Lines: v.Lines
+                    .Select(l => new PsalmLine(Tidy(l.Text), l.Indented))
+                    .Where(l => l.Text.Length > 0)
+                    .ToArray()))
                 .ToArray();
 
             return new PsalmResult

@@ -7,9 +7,11 @@ using System.Text.RegularExpressions;
 
 namespace LiturgyTools;
 
+public sealed record PsalmLine(string Text, bool Indented);
+
 public class PsalmParser
 {
-    public static (string V, string[] Lines)[] GetPsalm(string book, int chapter, string verseRange, string translation)
+    public static (string V, PsalmLine[] Lines)[] GetPsalm(string book, int chapter, string verseRange, string translation)
     {
         string fileName = Path.Combine(LiturgicalData.FindDataDirectory(), $"{book}_{translation}.csv");
         if (!File.Exists(fileName))
@@ -74,7 +76,7 @@ public class PsalmParser
             }
         }
 
-        var resultList = new List<(string V, string[] Lines)>();
+        var resultList = new List<(string V, PsalmLine[] Lines)>();
         var sortedVerses = versesToFetch.OrderBy(v => v).ToList();
 
         for (int i = 0; i < sortedVerses.Count; i++)
@@ -87,15 +89,57 @@ public class PsalmParser
                 throw new KeyNotFoundException($"Verse {key} does not exist in the file.");
             }
 
-            // Split the verse text by newlines to create the string array for poetic lines
-            var verseLines = text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                                 .Select(l => l.Trim())
-                                 .ToArray();
+            var verseLines = ParsePoeticLines(text);
             
             resultList.Add((v.ToString(), verseLines));
         }
 
         return resultList.ToArray();
+    }
+
+    private static PsalmLine[] ParsePoeticLines(string text)
+    {
+        var lines = new List<PsalmLine>();
+        var current = new StringBuilder();
+        bool indented = false;
+
+        void FlushLine()
+        {
+            var line = current.ToString().Trim();
+            if (line.Length > 0)
+                lines.Add(new PsalmLine(line, indented));
+            current.Clear();
+            indented = false;
+        }
+
+        for (int i = 0; i < text.Length;)
+        {
+            if (text.AsSpan(i).StartsWith("<newline>", StringComparison.OrdinalIgnoreCase))
+            {
+                FlushLine();
+                i += "<newline>".Length;
+            }
+            else if (text.AsSpan(i).StartsWith("<indent>", StringComparison.OrdinalIgnoreCase))
+            {
+                indented = true;
+                i += "<indent>".Length;
+            }
+            else if (text[i] == '\r' || text[i] == '\n')
+            {
+                FlushLine();
+                if (text[i] == '\r' && i + 1 < text.Length && text[i + 1] == '\n')
+                    i++;
+                i++;
+            }
+            else
+            {
+                current.Append(text[i]);
+                i++;
+            }
+        }
+
+        FlushLine();
+        return lines.ToArray();
     }
 
     /// <summary>
