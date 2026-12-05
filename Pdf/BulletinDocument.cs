@@ -176,11 +176,15 @@ row.RelativeItem().Element(Panel).ScaleToFit().Column(col =>
     col.Spacing(1.5f);
     col.Item().PaddingBottom(4).Text(_b.PsalmTitle).FontSize(12).Bold().AlignLeft();
 
+                    int verseIndex = 0;
                     foreach (var (v, lines) in _b.Psalm)
                     {
                         col.Item().Row(r =>
                         {
-                            r.ConstantItem(20).Text(v);
+                            if (verseIndex % 2 == 0)
+                                r.ConstantItem(20).Text(v);
+                            else
+                                r.ConstantItem(20).Text(v).Bold();
                             r.RelativeItem().Column(c =>
                             {
                                 for (int i = 0; i < lines.Length; i++)
@@ -188,10 +192,14 @@ row.RelativeItem().Element(Panel).ScaleToFit().Column(col =>
                                     var leftPadding = i == 0 ? 0 : 10;
                                     if (lines[i].Indented)
                                         leftPadding = 20;
-                                    c.Item().PaddingLeft(leftPadding).Text(lines[i].Text).AlignLeft();
+                                    if (verseIndex % 2 == 0)
+                                        c.Item().PaddingLeft(leftPadding).Text(lines[i].Text).AlignLeft();
+                                    else
+                                        c.Item().PaddingLeft(leftPadding).Text(lines[i].Text).Bold().AlignLeft();
                                 }
                             });
                         });
+                        verseIndex++;
                     }
 
                     // Gloria Patri
@@ -199,7 +207,7 @@ row.RelativeItem().Element(Panel).ScaleToFit().Column(col =>
                     {
                         c.Item().Text("Glory be to the Father and to the Son").Bold().AlignLeft();
                         c.Item().PaddingLeft(20).Text("and to the Holy Spirit;").Bold().AlignLeft();
-                        c.Item().PaddingLeft(20).Text("as it was in the beginning,").Bold().AlignLeft();
+                        c.Item().Text("as it was in the beginning,").Bold().AlignLeft();
                         c.Item().PaddingLeft(20).Text("is now, and will be forever. Amen").Bold().AlignLeft();
                     });
                 });
