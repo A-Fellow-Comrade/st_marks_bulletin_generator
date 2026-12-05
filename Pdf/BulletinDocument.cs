@@ -163,9 +163,9 @@ public class BulletinDocument : IDocument
                         col.Item().PaddingTop(8).Text(_church.CommunionHeading).AlignCenter().Bold();
                     // The Holy Communion paragraphs and the optional addition, left-aligned.
                     foreach (var paragraph in ChurchSettings.SplitParagraphs(_church.CommunionText))
-                        col.Item().Text(paragraph).AlignLeft();
+                        col.Item().Text(paragraph).ParagraphFirstLineIndentation(20).AlignLeft();
                     foreach (var paragraph in ChurchSettings.SplitParagraphs(_church.CommunionAddition))
-                        col.Item().Text(paragraph).AlignLeft();
+                        col.Item().Text(paragraph).ParagraphFirstLineIndentation(20).AlignLeft();
                 });
 
                 // ---- RIGHT: Psalm
@@ -174,7 +174,7 @@ public class BulletinDocument : IDocument
 row.RelativeItem().Element(Panel).ScaleToFit().Column(col =>
 {
     col.Spacing(1.5f);
-    col.Item().PaddingBottom(4).Text(_b.PsalmTitle).FontSize(12).Bold().AlignLeft();
+    col.Item().PaddingBottom(4).Text(_b.PsalmTitle).FontSize(12).Bold().AlignCenter();
 
                     int verseIndex = 0;
                     foreach (var (v, lines) in _b.Psalm)
