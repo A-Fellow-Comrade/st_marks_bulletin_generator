@@ -4,7 +4,7 @@ from tqdm import trange
 
 VERSION = "KJV"
 BOOK = "PSALM"
-FILENAME = "Psalms_KJV.csv"
+FILENAME = "Psalm_KJV.csv"
 CSV_KEY_DELIMITER = ":"
 
 for chapter in trange(1, 151, 1):

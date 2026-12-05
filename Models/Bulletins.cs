@@ -1,3 +1,5 @@
+using LiturgyTools;
+
 namespace st_mark_bulletin_generator.Models;
 
 public class Bulletin
@@ -26,7 +28,7 @@ public class Bulletin
     public string OffertoryTitle { get; set; } = "";   // optional; the whole Offertory line is left out when title and composer are both empty
     public string OffertoryComposer { get; set; } = "";
     public string PsalmTitle { get; set; } = "";
-    public (string V, string[] Lines)[] Psalm { get; set; } = Array.Empty<(string V, string[] Lines)>();
+    public (string V, PsalmLine[] Lines)[] Psalm { get; set; } = Array.Empty<(string V, PsalmLine[] Lines)>();
     public string Announcements { get; set; } = "";  // rich text (HTML), one per paragraph
     public string Acknowledgements { get; set; } = ""; // rich text (HTML): thank-yous
 

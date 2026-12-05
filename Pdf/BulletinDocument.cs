@@ -163,9 +163,9 @@ public class BulletinDocument : IDocument
                         col.Item().PaddingTop(8).Text(_church.CommunionHeading).AlignCenter().Bold();
                     // The Holy Communion paragraphs and the optional addition, left-aligned.
                     foreach (var paragraph in ChurchSettings.SplitParagraphs(_church.CommunionText))
-                        col.Item().Text(paragraph).AlignLeft();
+                        col.Item().Text(paragraph).ParagraphFirstLineIndentation(20).AlignLeft();
                     foreach (var paragraph in ChurchSettings.SplitParagraphs(_church.CommunionAddition))
-                        col.Item().Text(paragraph).AlignLeft();
+                        col.Item().Text(paragraph).ParagraphFirstLineIndentation(20).AlignLeft();
                 });
 
                 // ---- RIGHT: Psalm
@@ -177,42 +177,38 @@ row.RelativeItem().Element(Panel).ScaleToFit().Column(col =>
     col.Item().PaddingBottom(4).Text(_b.PsalmTitle).FontSize(12).Bold().AlignCenter();
 
                     int verseIndex = 0;
-
                     foreach (var (v, lines) in _b.Psalm)
                     {
                         col.Item().Row(r =>
                         {
-                            if(verseIndex%2 == 0){
+                            if (verseIndex % 2 == 0)
                                 r.ConstantItem(20).Text(v);
-                            } else
-                            {
+                            else
                                 r.ConstantItem(20).Text(v).Bold();
-                            }
                             r.RelativeItem().Column(c =>
                             {
                                 for (int i = 0; i < lines.Length; i++)
-                                    if(verseIndex%2 == 0){
-                                        c.Item().PaddingLeft(i == 0 ? 0 : 10).Text(lines[i]).AlignCenter();
-                                    } else
-                                    {
-                                        c.Item().PaddingLeft(i == 0 ? 0 : 10).Text(lines[i]).Bold().AlignCenter();
-                                    }
+                                {
+                                    var leftPadding = i == 0 ? 0 : 10;
+                                    if (lines[i].Indented)
+                                        leftPadding = 20;
+                                    if (verseIndex % 2 == 0)
+                                        c.Item().PaddingLeft(leftPadding).Text(lines[i].Text).AlignLeft();
+                                    else
+                                        c.Item().PaddingLeft(leftPadding).Text(lines[i].Text).Bold().AlignLeft();
+                                }
                             });
                         });
                         verseIndex++;
                     }
 
                     // Gloria Patri
-                    col.Item().PaddingTop(8).Row(r =>
+                    col.Item().PaddingTop(8).Column(c =>
                     {
-                        r.ConstantItem(20).Text("C").Bold();
-                        r.RelativeItem().Column(c =>
-                        {
-                            c.Item().Text("Glory be to the Father and to the Son").Bold().AlignCenter();
-                            c.Item().PaddingLeft(10).Text("and to the Holy Spirit;").Bold().AlignCenter();
-                            c.Item().PaddingLeft(10).Text("as it was in the beginning,").Bold().AlignCenter();
-                            c.Item().PaddingLeft(10).Text("is now, and will be forever. Amen").Bold().AlignCenter();
-                        });
+                        c.Item().Text("Glory be to the Father and to the Son").Bold().AlignLeft();
+                        c.Item().PaddingLeft(20).Text("and to the Holy Spirit;").Bold().AlignLeft();
+                        c.Item().Text("as it was in the beginning,").Bold().AlignLeft();
+                        c.Item().PaddingLeft(20).Text("is now, and will be forever. Amen").Bold().AlignLeft();
                     });
                 });
             });
