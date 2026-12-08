@@ -399,7 +399,17 @@ public partial class MainWindow : Window
 
     private async void PickImage_Click(object? sender, RoutedEventArgs e)
     {
-        var imgsFolder = Path.Combine(AppContext.BaseDirectory, "imgs");
+        string imgsFolder;
+        try
+        {
+            imgsFolder = ImageLibraryFolder();
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Couldn't set up the image library: {ex.Message}";
+            return;
+        }
+
         var dialog = new CoverImagePickerWindow(imgsFolder, _selectedCoverImagePath);
         var confirmed = await dialog.ShowDialog<bool>(this);
 
@@ -409,6 +419,37 @@ public partial class MainWindow : Window
         PickImageLabel.Text = _selectedCoverImagePath != null
             ? Path.GetFileName(_selectedCoverImagePath)
             : "Random";
+    }
+
+    private string ImageLibraryFolder()
+    {
+        var folder = Path.Combine(_store.folder, "Images");
+        Directory.CreateDirectory(folder);
+
+        var migrationMarker = Path.Combine(folder, ".legacy-images-migrated");
+        if (!File.Exists(migrationMarker))
+        {
+            var oldFolder = Path.Combine(AppContext.BaseDirectory, "imgs");
+            if (Directory.Exists(oldFolder))
+            {
+                foreach (var file in Directory.EnumerateFiles(oldFolder))
+                {
+                    var extension = Path.GetExtension(file);
+                    if (!extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase)
+                        && !extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase)
+                        && !extension.Equals(".png", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    var destination = Path.Combine(folder, Path.GetFileName(file));
+                    if (!File.Exists(destination))
+                        File.Copy(file, destination);
+                }
+            }
+
+            File.WriteAllText(migrationMarker, "");
+        }
+
+        return folder;
     }
 
     private void Generate_Click(object? sender, RoutedEventArgs e)
